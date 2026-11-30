@@ -60,7 +60,7 @@ test('reads the fields of the CONDOC example', () => {
     assert.deepEqual(model.connections[0].flinks, ['i:384;l:33;h:8bff02;e:dGQ=_p|x:400;y:110;r:8'])
 })
 
-test('keeps unknown hdoc-data keys and CDOC elements', () => {
+test('keeps unknown hdoc-data, cdoc-data and condoc-data keys', () => {
     const hdoc = createModel('hdoc')
     hdoc.header.h1 = 'T'
     hdoc.extra = { 'removal-selectors': '.ad' }
@@ -69,10 +69,62 @@ test('keeps unknown hdoc-data keys and CDOC elements', () => {
     const cdoc = createModel('cdoc')
     cdoc.header.h1 = 'C'
     cdoc.svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
-    cdoc.sourceExtra = ['<copy-info url="https://example.com/a.cdoc"/>']
+    cdoc.extra = { 'future-key': { a: 1 } }
     const reparsed = parse(generate(cdoc), DOMParser)
-    assert.deepEqual(reparsed.sourceExtra, cdoc.sourceExtra)
+    assert.deepEqual(reparsed.extra, cdoc.extra)
     assert.equal(reparsed.svg, cdoc.svg)
+
+    const condoc = createModel('condoc')
+    condoc.header.h1 = 'N'
+    condoc.mainUrl = 'https://example.com/a'
+    condoc.extra = { 'future-key': 'x' }
+    assert.deepEqual(parse(generate(condoc), DOMParser).extra, condoc.extra)
+})
+
+test('writes the CDOC data after #ui-root, as the Embedded CDOC spec describes', () => {
+    const model = createModel('cdoc')
+    model.header.h1 = 'My <Collage>'
+    model.pageTitle = 'Ignored for a CDOC'
+    model.republishingPolicy = 'do-not-republish'
+    model.svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><text>a</text></svg>'
+    model.connections = [{ url: 'https://example.com/p', title: 'P', flinks: ['p|x:1;y:2;r:3_i:0;l:1;h:00;e:YQ=='] }]
+    const html = generate(model)
+
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    assert.equal(doc.title, 'My <Collage>')
+    const script = doc.getElementById('cdoc-data')
+    assert.ok(script)
+    assert.ok(!doc.getElementById('CurrentDocumentMainDiv').contains(script))
+    assert.ok(!doc.getElementById('ui-root').contains(script))
+    assert.ok(!html.includes('cdoc-source'))
+    assert.ok(html.includes('<\\/svg>') && html.includes('<\\/text>'))
+
+    assert.deepEqual(JSON.parse(script.textContent), {
+        forced: true,
+        'republishing-policy': 'do-not-republish',
+        svg: model.svg,
+        connections: [{ url: 'https://example.com/p', title: 'P', flinks: ['p|x:1;y:2;r:3_i:0;l:1;h:00;e:YQ=='] }],
+    })
+
+    const reparsed = parse(html, DOMParser)
+    assert.equal(reparsed.header.h1, 'My <Collage>')
+    assert.equal(reparsed.republishingPolicy, 'do-not-republish')
+    assert.deepEqual(reparsed.connections, model.connections)
+})
+
+test('writes the CONDOC data after #ui-root, as the Embedded CONDOC spec describes', () => {
+    const model = createModel('condoc')
+    model.header.h1 = 'Conns'
+    model.description = 'D'
+    model.mainUrl = 'https://example.com/a?b=1&c=2'
+    const html = generate(model)
+
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    assert.equal(doc.title, 'Conns')
+    const script = doc.getElementById('condoc-data')
+    assert.ok(!doc.getElementById('ui-root').contains(script))
+    assert.ok(doc.getElementById('MainDocDownloadLink'))
+    assert.deepEqual(JSON.parse(script.textContent), { forced: true, description: 'D', main: 'https://example.com/a?b=1&c=2' })
 })
 
 test('escapes </script> inside the embedded data', () => {

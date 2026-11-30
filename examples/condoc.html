@@ -72,7 +72,6 @@
                         <div id="CurrentDocumentBody">
                             <div id="CurrentDocumentHeader" class="HeaderDiv"><h1>Example CONDOC</h1></div>
                             <div id="CurrentDocumentMainDiv" class="PresentationDiv">
-                                <script type="application/json" style="display:none;" id="condoc-source">{"source": "<condoc>\n\n<title>Example CONDOC<\/title>\n\n<description>Loads the example HDOC as the main document and connects it to the collage.<\/description>\n\n<main>http://localhost:8000/examples/hdoc.html<\/main>\n\n<connections>\n<doc url=\"http://localhost:8000/examples/cdoc.html\" title=\"Example CDOC\">\ni:384;l:33;h:8bff02;e:dGQ=_p|x:400;y:110;r:8\n<\/doc>\n<\/connections>\n\n<\/condoc>", "forced": true}</script>
                                 <a id="MainDocDownloadLink">Download main document</a>
                             </div>
                         </div>
@@ -159,6 +158,23 @@
     <div id="CurrentUrl"></div>
     <div id="multiple-links-popup"></div>
 </div>
+
+<script type="application/json" id="condoc-data">
+{
+  "forced": true,
+  "description": "Loads the example HDOC as the main document and connects it to the collage.",
+  "main": "http://localhost:8000/examples/hdoc.html",
+  "connections": [
+    {
+      "url": "http://localhost:8000/examples/cdoc.html",
+      "title": "Example CDOC",
+      "flinks": [
+        "i:384;l:33;h:8bff02;e:dGQ=_p|x:400;y:110;r:8"
+      ]
+    }
+  ]
+}
+</script>
 
 </body>
 </html>

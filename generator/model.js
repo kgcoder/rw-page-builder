@@ -16,8 +16,10 @@ https://github.com/kgcoder/readers-web-specs
 //
 // panels uses the same shape as the "panels" object in hdoc-data (top, post-nav, sidebar, comments,
 // bottom), so it round-trips without conversion. Panels exist only for HDOC.
-// extra keeps hdoc-data keys the tool doesn't know (e.g. "removal-selectors"), and sourceExtra keeps
-// unknown top-level CDOC/CONDOC elements (e.g. <copy-info>) as raw XML, so re-saving loses nothing.
+// extra keeps the keys of hdoc-data, cdoc-data or condoc-data that the tool doesn't know
+// (e.g. "removal-selectors"), so re-saving loses nothing.
+// For CDOC and CONDOC, header.h1 is the page's <title> (their embedded data has no title) and pageTitle
+// is unused.
 // pageFormat is the format the page was opened in (its rw-page-format meta); generate() always writes
 // the current PAGE_FORMAT.
 
@@ -40,7 +42,6 @@ export function createModel(type) {
         panels: {},
         site: createSiteSettings(),
         extra: {},
-        sourceExtra: [],
         pageFormat: PAGE_FORMAT,
     }
 }

@@ -104,8 +104,9 @@ function documentSection(model) {
         h('legend', null, 'Document'),
         typeRadios,
         field('Title', textInput(() => model.header.h1, v => { model.header.h1 = v }, { required: true })),
-        field('Page title', textInput(() => model.pageTitle, v => { model.pageTitle = v }, { placeholder: 'Same as the title' }),
-            'The browser tab title (<title>).'),
+        // A CDOC's or CONDOC's title is the page's <title>, so there is nothing to override.
+        isHdoc ? field('Page title', textInput(() => model.pageTitle, v => { model.pageTitle = v }, { placeholder: 'Same as the title' }),
+            'The browser tab title (<title>).') : null,
         isHdoc ? h('div', { class: 'row' },
             field('Author', textInput(() => model.header.author, v => { model.header.author = v })),
             h('div', { class: 'field' },
@@ -113,7 +114,7 @@ function documentSection(model) {
                 h('div', { class: 'inline' }, dateInput, todayButton))) : null,
         h('div', { class: 'row' },
             field('Language', textInput(() => model.lang, v => { model.lang = v.trim() }, { placeholder: 'en', class: 'short' })),
-            isHdoc ? field('Republishing policy', select(REPUBLISHING_POLICIES, () => model.republishingPolicy, v => { model.republishingPolicy = v })) : null))
+            model.type !== 'condoc' ? field('Republishing policy', select(REPUBLISHING_POLICIES, () => model.republishingPolicy, v => { model.republishingPolicy = v })) : null))
 }
 
 function contentSection(model) {

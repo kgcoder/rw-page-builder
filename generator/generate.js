@@ -15,7 +15,6 @@ https://github.com/kgcoder/readers-web-specs
 // generate(model) -> the full HTML page for one document.
 import { escapeHtml, escapeJsonForScript } from './escape.js'
 import { bottomPanel, postNavHtml, sidebarHtml, topPanel } from './panels.js'
-import { buildCdocSource, buildCondocSource } from './sources.js'
 import { pageHtml } from './template.js'
 import { PAGE_FORMAT, VERSION } from './version.js'
 
@@ -37,16 +36,17 @@ export function generate(model) {
         mainContent = model.contentHtml.trim()
         dataScript = `<script type="application/json" id="hdoc-data">\n${escapeJsonForScript(JSON.stringify(hdocData(model), null, 2))}\n</script>\n\n`
     } else {
-        const id = model.type === 'cdoc' ? 'cdoc-source' : 'condoc-source'
-        const source = model.type === 'cdoc' ? buildCdocSource(model) : buildCondocSource(model)
-        mainContent = `<script type="application/json" style="display:none;" id="${id}">{"source": ${escapeJsonForScript(JSON.stringify(source))}, "forced": true}</script>`
+        const id = model.type === 'cdoc' ? 'cdoc-data' : 'condoc-data'
+        const data = model.type === 'cdoc' ? cdocData(model) : condocData(model)
+        dataScript = `<script type="application/json" id="${id}">\n${escapeJsonForScript(JSON.stringify(data, null, 2))}\n</script>\n\n`
         // Hidden by the reader's CSS; the reader shows it when the main document can't be loaded.
-        if (model.type === 'condoc') mainContent += '\n                                <a id="MainDocDownloadLink">Download main document</a>'
+        mainContent = model.type === 'condoc' ? '<a id="MainDocDownloadLink">Download main document</a>' : ''
     }
 
     return pageHtml({
         lang: escapeHtml(model.lang || 'en'),
-        pageTitle: escapeHtml(model.pageTitle || model.header.h1),
+        // A CDOC's or CONDOC's title is the page's <title>, so only an HDOC has a separate page title.
+        pageTitle: escapeHtml((isHdoc && model.pageTitle) || model.header.h1),
         version: VERSION,
         pageFormat: PAGE_FORMAT,
         assetsUrl: escapeHtml(assetsUrl),
@@ -98,17 +98,41 @@ export function hdocData(model) {
     if (model.republishingPolicy) data['republishing-policy'] = model.republishingPolicy
     if (model.panels && Object.keys(model.panels).length) data.panels = orderedPanels(model.panels)
 
-    if (model.connections.length) {
-        data.connections = model.connections.map(con => {
-            const c = { url: con.url }
-            if (con.title) c.title = con.title
-            c.flinks = con.flinks
-            return c
-        })
-    }
+    if (model.connections.length) data.connections = connectionsJson(model.connections)
+    return withExtra(data, model.extra)
+}
 
-    for (const key of Object.keys(model.extra || {})) {
-        if (!(key in data)) data[key] = model.extra[key]
+// The cdoc-data JSON (Embedded CDOC spec). The title is the page's <title>.
+export function cdocData(model) {
+    const data = { forced: true }
+    if (model.republishingPolicy) data['republishing-policy'] = model.republishingPolicy
+    data.svg = model.svg.trim()
+    if (model.connections.length) data.connections = connectionsJson(model.connections)
+    return withExtra(data, model.extra)
+}
+
+// The condoc-data JSON (Embedded CONDOC spec). The title is the page's <title>.
+export function condocData(model) {
+    const data = { forced: true }
+    if (model.description) data.description = model.description
+    data.main = model.mainUrl
+    if (model.connections.length) data.connections = connectionsJson(model.connections)
+    return withExtra(data, model.extra)
+}
+
+function connectionsJson(connections) {
+    return connections.map(con => {
+        const c = { url: con.url }
+        if (con.title) c.title = con.title
+        c.flinks = con.flinks
+        return c
+    })
+}
+
+// Keys the tool doesn't know (model.extra) are written after the known ones.
+function withExtra(data, extra) {
+    for (const key of Object.keys(extra || {})) {
+        if (!(key in data)) data[key] = extra[key]
     }
     return data
 }

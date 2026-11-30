@@ -90,8 +90,7 @@ ${p.headCode}</head>
                         <div id="CurrentDocumentBody">
                             <div id="CurrentDocumentHeader" class="HeaderDiv"><h1>${p.h1}</h1></div>
                             <div id="CurrentDocumentMainDiv" class="PresentationDiv${p.mainDivClass}">
-                                ${p.mainContent}
-                            </div>
+${p.mainContent ? '                                ' + p.mainContent + '\n' : ''}                            </div>
                         </div>
 
                         <div id="CurrentDocumentSidebar" class="SideBar"${p.sidebar ? '' : ' style="display:none"'}>${p.sidebar}</div>

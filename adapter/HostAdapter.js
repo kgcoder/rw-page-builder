@@ -14,6 +14,8 @@ https://github.com/kgcoder/readers-web-specs
 
 import { setFontSet } from '../reader/Fonts.js'
 import g from '../reader/Globals.js'
+import { escapeXml } from '../reader/helpers.js'
+import { getEmbeddedCdocOrCondocSource } from '../reader/parsers/EmbCDOCParser.js'
 import { getHdocJsonAndContentFromCurrentDocument, parseHtmlPageWithEmbeddedHDoc } from '../reader/parsers/EmbHDOCParser.js'
 import { parseStaticContent } from "../reader/parsers/ParsingManager.js"
 import { addListenersToContainer, dispatchReaderReady, loadUIAndIcons } from "../reader/readerStartUp.js"
@@ -194,29 +196,16 @@ export default class HostAdapter {
             addListenersToContainer(container)
 
 
+            // Embedded CDOC/CONDOC (#cdoc-data / #condoc-data, or the legacy #cdoc-source / #condoc-source).
+            // Their title is the page's <title>, so it's passed along with the body.
             let isEmbeddedCdoc = false
             let isEmbeddedCondoc = false
             let contentString = ''
-            try {
-                const embeddedCdocScript = document.querySelector('#cdoc-source')
-                const source = JSON.parse(embeddedCdocScript.textContent).source;
-                if(source){
-                    isEmbeddedCdoc = true
-                    contentString = '<html><body>' + document.body.innerHTML + '</body></html>'
-                }
-            } catch {
-                //do nothing
-            }
-
-            try {
-                const embeddedCondocScript = document.querySelector('#condoc-source')
-                const source = JSON.parse(embeddedCondocScript.textContent).source;
-                if(source){
-                    isEmbeddedCondoc = true
-                    contentString = '<html><body>' + document.body.innerHTML + '</body></html>'
-                }
-            } catch {
-                //do nothing
+            const embedded = getEmbeddedCdocOrCondocSource(document, currentLocation)
+            if (embedded) {
+                isEmbeddedCdoc = !embedded.isCondoc
+                isEmbeddedCondoc = embedded.isCondoc
+                contentString = '<html><head><title>' + escapeXml(document.title) + '</title></head><body>' + document.body.innerHTML + '</body></html>'
             }
 
 
