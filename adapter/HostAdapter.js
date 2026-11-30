@@ -196,7 +196,7 @@ export default class HostAdapter {
             addListenersToContainer(container)
 
 
-            // Embedded CDOC/CONDOC (#cdoc-data / #condoc-data, or the legacy #cdoc-source / #condoc-source).
+            // Embedded CDOC/CONDOC (#cdoc-data / #condoc-data).
             // Their title is the page's <title>, so it's passed along with the body.
             let isEmbeddedCdoc = false
             let isEmbeddedCondoc = false

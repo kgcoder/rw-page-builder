@@ -96,7 +96,6 @@ test('writes the CDOC data after #ui-root, as the Embedded CDOC spec describes',
     assert.ok(script)
     assert.ok(!doc.getElementById('CurrentDocumentMainDiv').contains(script))
     assert.ok(!doc.getElementById('ui-root').contains(script))
-    assert.ok(!html.includes('cdoc-source'))
     assert.ok(html.includes('<\\/svg>') && html.includes('<\\/text>'))
 
     assert.deepEqual(JSON.parse(script.textContent), {
