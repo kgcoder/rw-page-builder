@@ -169,6 +169,18 @@ export default class HostAdapter {
     get shouldBlockCrossOriginCommentsRequests() {
         return !this.config.proxyUrl && !customFetch() && !this.config.directOrigins.length
     }
+
+    // Same condition: with no proxy, own fetch code or direct origin, the reader doesn't try to
+    // load documents on other sites and calls showCrossOriginFetchBlocked() for each instead.
+    // (With direct origins only, other URLs are still attempted and fail in fetchWebPage.)
+    get canFetchCrossOriginPages() {
+        return !this.shouldBlockCrossOriginCommentsRequests
+    }
+
+    showCrossOriginFetchBlocked(url) {
+        showCrossOriginPopup(url)
+    }
+
     isPromotionalButtonSupported = true
 
     constructor(){
